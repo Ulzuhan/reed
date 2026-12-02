@@ -12,9 +12,9 @@ use the private reporting flow in [SECURITY.md](SECURITY.md) instead of a public
 ## Pull requests
 
 Open an issue first for anything larger than a typo fix, so the approach is agreed before the
-work exists. Every pull request runs the full quality gate — lint, types, tests on Python
-3.11–3.13, browser E2E, dependency and secret scans, a Docker smoke test and CodeQL — and merges
-only when all of it is green.
+work exists. Every pull request runs the full quality gate — lint, types, tests on every
+supported Python version, browser E2E, dependency and secret scans, a Docker smoke test and
+CodeQL — and merges only when all of it is green.
 
 Local setup mirrors CI:
 

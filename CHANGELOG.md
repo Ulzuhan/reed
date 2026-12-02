@@ -44,6 +44,15 @@ fixes.
   ruff 0.16.8, the Compose file to Qdrant 1.19.1 and Ollama 0.33.3, and the GitHub Actions to
   their current pinned releases.
 
+### Fixed
+
+- State the rule rather than a snapshot of it. `SECURITY.md` still named v0.4 as the supported
+  release line two minor releases later, and `CONTRIBUTING.md` described a test matrix that ended
+  at Python 3.13 after CI had added 3.14. The security policy now says that only the latest minor
+  line receives fixes, and the contributing guide that tests run on every supported Python
+  version, so neither goes stale with the next release.
+- List the project's contact address in the package metadata.
+
 ## [0.6.0] - 2026-08-26
 
 ### Security
