@@ -23,6 +23,17 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
+# The official image is rebuilt on its own schedule, and Debian publishes
+# security fixes before it catches up: the first 0.6.1 build still carried a
+# libzstd1 that trixie-security had already fixed, and the image scan rejected
+# it. Taking the archive's fixes at build time keeps the published image at
+# Debian's patch level rather than the base image's. This upgrades what is
+# already installed — it adds nothing — and drops the package lists after.
+RUN set -eux; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; \
+    rm -rf /var/lib/apt/lists/*
+
 RUN useradd --create-home --uid 1000 reed
 
 WORKDIR /app

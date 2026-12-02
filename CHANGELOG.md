@@ -22,10 +22,13 @@ fixes.
 - Raise the floors that wheel installs resolve against: `qdrant-client[fastembed]>=1.20.0`,
   `pypdf>=6.21.4`, and a new `pillow>=13.0.0`. Reed never imports Pillow, but FastEmbed installs
   it, so a fresh environment should not be able to land on the vulnerable line.
-- Rebuild the image on Python 3.14.10 and Debian 13 (trixie), the current stable release. The
-  3.14.7 bookworm base carried a critical perl-base and a high PCRE2 advisory that failed the image
-  scan on every Dockerfile and Compose pull request since October. The Dockerfile installs no
-  system packages, so the base is the only thing that changes.
+- Rebuild the image on Python 3.14.10 and Debian 13 (trixie), the current stable release, and take
+  Debian's security fixes at build time. The 3.14.7 bookworm base carried a critical perl-base and
+  a high PCRE2 advisory that failed the image scan on every Dockerfile and Compose pull request
+  since October, and the new base lagged the archive from its first build: it still shipped a
+  libzstd1 that trixie-security had already fixed. The runtime stage now runs `apt-get upgrade`,
+  so the published image sits at Debian's patch level rather than at whatever the base image last
+  caught. It upgrades what is already installed and adds nothing.
 
 ### Changed
 
