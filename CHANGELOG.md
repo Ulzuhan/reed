@@ -6,6 +6,41 @@ fixes.
 
 ## [Unreleased]
 
+### Security
+
+- Clear every open dependency advisory in one sweep. The lockfile had accumulated 76 of them across
+  six packages, the six critical ones in Pillow 12.3.0, and no Dependabot pull request could clear
+  the audit gate on its own: each one fixed its own package while the rest kept `pip-audit`
+  failing. Pillow could not move alone either, because FastEmbed 0.8 caps it below 13; the fix
+  takes FastEmbed 0.9.1 and the qdrant-client 1.20.0 that accepts it. The sweep moves Pillow to
+  13.0.0, pypdf to 6.21.4, filelock to 4.3.2 and certifi to 2026.11.20 at runtime, setuptools to
+  84.2.1 under the `rerank` extra, and msgpack to 1.2.4 in the development tooling — and nothing
+  else. The shipped evaluation returns identical retrieval scores in `sparse` and `hybrid` modes,
+  FastEmbed 0.9 reads a BM25 model cached by 0.8 without network access, and a data directory
+  written by 0.6.0 serves the same search results under this release, with 0.6.0 still able to
+  read it afterwards.
+- Raise the floors that wheel installs resolve against: `qdrant-client[fastembed]>=1.20.0`,
+  `pypdf>=6.21.4`, and a new `pillow>=13.0.0`. Reed never imports Pillow, but FastEmbed installs
+  it, so a fresh environment should not be able to land on the vulnerable line.
+- Rebuild the image on Python 3.14.10 and Debian 13 (trixie), the current stable release. The
+  3.14.7 bookworm base carried a critical perl-base and a high PCRE2 advisory that failed the image
+  scan on every Dockerfile and Compose pull request since October. The Dockerfile installs no
+  system packages, so the base is the only thing that changes.
+
+### Changed
+
+- Cap pypdf below 7. The requirement had no ceiling, so a lock refresh would have jumped to pypdf
+  7, a major release of the parser. A parser that extracts differently is exactly what
+  `EXTRACTION_VERSION` exists to record — it is part of the index fingerprint — so adopting it is a
+  measured decision for its own release, not something a dependency refresh slips in.
+- Record the updates that reached `main` after 0.6.0 without a changelog entry: langchain-core
+  1.6.4 and langchain-openai 1.6.5, uvicorn 0.53.0, selectolax 0.4.12, qdrant-client 1.19.1 and
+  pypdf 6.19.0 (both superseded above), and a `urllib3>=2.8.0` security floor for wheel installs.
+  Under the `rerank` extra, sentence-transformers moved to 6.1.0, a major release: re-check
+  reranker latency and quality after upgrading. The development tooling moved to httpx2 2.13.1 and
+  ruff 0.16.8, the Compose file to Qdrant 1.19.1 and Ollama 0.33.3, and the GitHub Actions to
+  their current pinned releases.
+
 ## [0.6.0] - 2026-08-26
 
 ### Security
