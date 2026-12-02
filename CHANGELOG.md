@@ -29,6 +29,14 @@ fixes.
   libzstd1 that trixie-security had already fixed. The runtime stage now runs `apt-get upgrade`,
   so the published image sits at Debian's patch level rather than at whatever the base image last
   caught. It upgrades what is already installed and adds nothing.
+- Re-check what has already shipped, every week. Pull requests audited the lock and scanned the
+  image they built, but nothing looked again between them, which is how a quiet month left
+  critical advisories behind a green `main`. The scheduled Security workflow now also audits every
+  group and extra in `uv.lock` and scans `ghcr.io/ulzuhan/reed:latest`, and fails, notifying the
+  maintainer, on any known advisory in the lock or any fixable critical or high finding in the
+  image. Both jobs can also be run on demand. Dependabot now groups security updates into a single
+  pull request, since an advisory can need several packages to move together, and no longer
+  proposes a major pypdf.
 
 ### Changed
 
