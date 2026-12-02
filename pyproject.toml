@@ -5,7 +5,7 @@ description = "Self-hosted RAG service: upload documents, ask questions, get cit
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-authors = [{ name = "José Manuel Cotarelo Linares", email = "delvalle.linares@gmail.com" }]
+authors = [{ name = "José Manuel Cotarelo Linares", email = "manuel@hesperialabs.com" }]
 keywords = ["rag", "llm", "langchain", "qdrant", "fastapi", "ollama", "vector-search"]
 classifiers = [
     "Development Status :: 4 - Beta",
