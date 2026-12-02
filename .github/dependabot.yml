@@ -5,8 +5,19 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # An advisory can need several packages to move together (Pillow 13 took
+      # FastEmbed and qdrant-client with it), and a pull request per package
+      # can never pass the audit gate on its own.
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
       python-dependencies:
         patterns: ["*"]
+    ignore:
+      # A major pypdf is an extraction change: adopt it deliberately, with an
+      # EXTRACTION_VERSION decision, not through a weekly refresh.
+      - dependency-name: pypdf
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

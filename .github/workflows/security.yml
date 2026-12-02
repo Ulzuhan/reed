@@ -6,6 +6,7 @@ on:
   pull_request:
   schedule:
     - cron: "23 4 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: security-${{ github.ref }}
@@ -34,3 +35,45 @@ jobs:
         uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
         with:
           category: /language:python
+
+  # Pull requests audit the lock and scan the image they build (ci.yml), but
+  # advisories are published between pull requests: a quiet month once left a
+  # lock with critical findings, and a published image that no longer scanned
+  # clean, behind a green main. These two re-check what has already shipped,
+  # on the schedule or on demand, and a failure notifies the maintainer.
+  lock-audit:
+    name: Audit the locked dependencies
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      # Every group and extra, not just what `uv sync` installs: the rerank
+      # extra is shipped too, and its advisories count.
+      - name: Audit every group and extra in uv.lock
+        run: |
+          uv export --frozen --all-groups --all-extras --no-hashes --no-emit-project \
+            --output-file "${RUNNER_TEMP}/requirements.txt"
+          uv run --frozen --only-group dev pip-audit --no-deps --disable-pip \
+            --requirement "${RUNNER_TEMP}/requirements.txt"
+
+  published-image:
+    name: Scan the published image
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Scan ghcr.io/ulzuhan/reed:latest
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/ulzuhan/reed:latest
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          vuln-type: os,library
